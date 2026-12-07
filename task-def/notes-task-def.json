@@ -1,0 +1,45 @@
+{
+  "family": "notes-service",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::123456789012:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/notesTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "app-notes-services",
+      "image": "123456789012.dkr.ecr.eu-west-2.amazonaws.com/notes:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 5002,
+          "hostPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "PORT",
+          "value": "5002"
+        },
+        {
+          "name": "DATABASE_URL",
+          "value": "postgresql://user:password@localhost:5432/notedb"
+        },
+        {
+          "name": "FLASK_SERVICE_URL",
+          "value": "http://localhost:5001"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/notes-service",
+          "awslogs-region": "eu-west-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
